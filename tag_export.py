@@ -10,7 +10,7 @@
 #   "timdex-dataset-api",
 # ]
 # [tool.uv.sources]
-# timdex-dataset-api = { git = "https://github.com/MITLibraries/timdex-dataset-api", editable=true } # noqa: W505
+# timdex-dataset-api = { git = "https://github.com/MITLibraries/timdex-dataset-api" }
 # ///
 
 import marimo
@@ -19,39 +19,44 @@ __generated_with = "0.23.6"
 app = marimo.App(width="full", app_title="MARC tag values")
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _():
+    import os
+
     import marimo as mo
 
-    return (mo,)
+    dataset_location = os.getenv("TIMDEX_DATASET_LOCATION", "").strip()
+    mo.stop(
+        not dataset_location,
+        mo.md(
+            "**Missing dataset location.** Set `TIMDEX_DATASET_LOCATION` in your "
+            "environment or `.env` file, then restart the notebook."
+        ).callout(kind="danger"),
+    )
 
-
-@app.cell(hide_code=True)
-def _(mo):
     mo.md(r"""
     # Alma MARC tag values
 
     This notebook provides a way to extract tags from MARC records using versions stored in the TIMDEX dataset.
     """)
-    return
+    return dataset_location, mo
 
 
 @app.cell
-def _(mo):
+def _(dataset_location, mo):
     # instantiate TIMDEXDataset instance and setup logging
     with mo.status.spinner(title="Loading application..."):
-        import os
-
         from timdex_dataset_api import TIMDEXDataset
         from timdex_dataset_api.config import configure_dev_logger
 
         configure_dev_logger()
 
         timdex_dataset = TIMDEXDataset(
-            os.environ["TIMDEX_DATASET_LOCATION"],
+            dataset_location,
             preload_current_records=True,
         )
-    return TIMDEXDataset, timdex_dataset
+    results = {"first_run": True, "table": None, "elapsed": 0}
+    return TIMDEXDataset, results, timdex_dataset
 
 
 @app.cell
@@ -178,13 +183,6 @@ def _(mo):
         tags_input,
         timdex_record_id_regex_input,
     )
-
-
-@app.cell
-def _():
-    # init results dict with defaults
-    results = {"first_run": True, "table": None, "elapsed": 0}
-    return (results,)
 
 
 @app.cell
@@ -328,11 +326,6 @@ def _(etree, marcalyx, mo, record_versions_table, version):
     ```
 
     """)
-    return
-
-
-@app.cell
-def _():
     return
 
 
