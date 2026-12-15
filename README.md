@@ -67,9 +67,7 @@ uv run marimo run --sandbox --headless --no-token <notebook_path>
 
 ### Required
 
-```shell
-# add required env vars here...
-```
+Set `TIMDEX_DATASET_LOCATION` to the TIMDEX dataset location in your environment or in a `.env` file in the repository root. If the value is missing or blank, `tag_export.py` displays an error and stops before loading the dataset or analysis controls.
 
 ### Optional
 
